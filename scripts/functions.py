@@ -75,8 +75,6 @@ def protein_stats(dataframe, show_errors = False):
 
         results.append(stats)
 
-    print(stats)
-
     results_df = pd.DataFrame(results)
 
     merged_df = pd.merge(dataframe, results_df,
