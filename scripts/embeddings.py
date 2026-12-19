@@ -52,7 +52,9 @@ def sequence_embeddings(data, batch_size):
     batch_start_i = 0
     batch_end_i = batch_start_i + (batch_size-1)
 
-    for i in tqdm.tqdm(range(num_iterations)):
+    for i in tqdm.tqdm(range(num_iterations),
+                       position=0,
+                       leave=True):
 
         iteration_start_time = time.time()
 
