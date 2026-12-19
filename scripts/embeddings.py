@@ -30,8 +30,12 @@ def sequence_embeddings(data, batch_size):
 
     overall_start = time.time()
 
-    protein_ids_list = list(data["protein_id"])
-    sequences_list = list(data["sequence"])
+    batch_start_i = 0
+    batch_end_i = batch_start_i + (batch_size-1)
+
+    protein_ids_list = list(data.loc[batch_start_i:batch_end_i,"protein_id"])
+    sequences_list = list(data.loc[batch_start_i:batch_end_i,"sequence"])
+
 
     print(f"Creating token masks...")
     # Get the token mask for the sequence
@@ -89,12 +93,11 @@ def sequence_embeddings(data, batch_size):
         # Get the means of the embeddings for each protein
         protein_embeddings = masked_embeddings.sum(dim=1) / mask.sum(dim=1)
 
-        if os.path.exists("embeddings/") == False:
-            os.mkdir("embeddings")
 
 
+    embeddings = protein_embeddings.cpu().numpy()
 
-        protein_embeddings.cpu().numpy()
+
 
     overall_end = time.time()
 
