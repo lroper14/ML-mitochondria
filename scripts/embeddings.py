@@ -128,6 +128,8 @@ def sequence_embeddings(data, batch_size, batch_number=0):
                  protein_ids=protein_ids_list,
                  embeddings=batch_embeddings)
 
+        batch_start_i += batch_size
+
         print("Cleaning up cache...")
         # Clean up
         del outputs
@@ -135,8 +137,7 @@ def sequence_embeddings(data, batch_size, batch_number=0):
 
         torch.cuda.empty_cache()
 
+
     overall_end = round(time.time(), 2)
 
     print(f"Overall time: {round((overall_end -overall_start),2)}")
-
-    return protein_embeddings
