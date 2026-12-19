@@ -132,7 +132,7 @@ def sequence_embeddings(data, batch_size):
 
         iteration_end_time = round(time.time(), 2)
 
-        print(f"\nBatch {i} time: {iteration_end_time - iteration_start_time}")
+        print(f"\nBatch {i} time: {round((iteration_end_time - iteration_start_time), 2)}")
 
         print("Cleaning up cache...")
         # Clean up
@@ -143,6 +143,6 @@ def sequence_embeddings(data, batch_size):
 
     overall_end = round(time.time(), 2)
 
-    print(f"Overall time: {overall_end -overall_start}")
+    print(f"Overall time: {round((overall_end -overall_start),2)}")
 
     return protein_embeddings
