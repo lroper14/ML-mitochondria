@@ -52,7 +52,9 @@ def sequence_embeddings(data, batch_size):
     batch_start_i = 0
     batch_end_i = batch_start_i + (batch_size-1)
 
-    for i in range(num_iterations):
+    for i in tqdm.tqdm(range(num_iterations)):
+
+        print(f"Starting batch {i}...")
 
         if ((data.shape[0] - batch_start_i) < batch_size):
             protein_ids_list = list(data.loc[batch_start_i:, "protein_id"])
@@ -77,11 +79,6 @@ def sequence_embeddings(data, batch_size):
         )
 
         print(f"Creating dataloader of batch size: {batch_size}...")
-        dataloader = DataLoader(
-            dataset,
-            batch_size=batch_size,
-            shuffle=False
-        )
 
         # Inputs need to be moved to same device as model
         inputs = {k: v.to(device) for k, v in inputs.items()}
