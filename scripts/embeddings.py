@@ -50,7 +50,7 @@ def sequence_embeddings(data, batch_size, batch_number=0):
     overall_start = round(time.time(), 2)
 
     batch_start_i = 0
-    batch_end_i = batch_start_i + (batch_size-1)
+
 
     pbar = tqdm.tqdm(
         range(batch_number, num_iterations),
@@ -59,6 +59,8 @@ def sequence_embeddings(data, batch_size, batch_number=0):
     )
 
     for i in pbar:
+
+        batch_end_i = batch_start_i + (batch_size - 1)
 
         pbar.set_description(f"Batch {i}")
 
