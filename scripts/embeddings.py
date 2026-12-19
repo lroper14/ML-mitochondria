@@ -47,18 +47,22 @@ def sequence_embeddings(data, batch_size):
 
     num_iterations = math.floor(data.shape[0] / batch_size)
 
-    overall_start = time.time()
+    overall_start = round(time.time(), 2)
 
     batch_start_i = 0
     batch_end_i = batch_start_i + (batch_size-1)
 
-    for i in tqdm.tqdm(range(num_iterations),
-                       position=0,
-                       leave=True):
+    pbar = tqdm.tqdm(
+        range(num_iterations),
+        position=0,
+        leave=True
+    )
 
-        iteration_start_time = time.time()
+    for i in pbar:
 
-        print(f"Starting batch {i}...")
+        iteration_start_time = round(time.time(), 2)
+
+        pbar.set_description(f"Batch {i}")
 
         if ((data.shape[0] - batch_start_i) < batch_size):
             protein_ids_list = list(data.loc[batch_start_i:, "protein_id"])
@@ -67,8 +71,8 @@ def sequence_embeddings(data, batch_size):
             protein_ids_list = list(data.loc[batch_start_i:batch_end_i,"protein_id"])
             sequences_list = list(data.loc[batch_start_i:batch_end_i,"sequence"])
 
-
         print(f"Creating token masks...")
+
         # Get the token mask for the sequence
         inputs = tokenizer(sequences_list,
                            return_tensors="pt",
@@ -126,9 +130,9 @@ def sequence_embeddings(data, batch_size):
                  protein_ids=protein_ids_list,
                  embeddings=batch_embeddings)
 
-        iteration_end_time = time.time()
+        iteration_end_time = round(time.time(), 2)
 
-        print(f"Batch {i} time: {iteration_end_time - iteration_start_time}")
+        print(f"\nBatch {i} time: {iteration_end_time - iteration_start_time}")
 
         print("Cleaning up cache...")
         # Clean up
@@ -137,7 +141,7 @@ def sequence_embeddings(data, batch_size):
 
         torch.cuda.empty_cache()
 
-    overall_end = time.time()
+    overall_end = round(time.time(), 2)
 
     print(f"Overall time: {overall_end -overall_start}")
 
