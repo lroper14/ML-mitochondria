@@ -54,6 +54,8 @@ def sequence_embeddings(data, batch_size):
 
     for i in tqdm.tqdm(range(num_iterations)):
 
+        iteration_start_time = time.time()
+
         print(f"Starting batch {i}...")
 
         if ((data.shape[0] - batch_start_i) < batch_size):
@@ -77,8 +79,6 @@ def sequence_embeddings(data, batch_size):
             inputs["attention_mask"],
             inputs["special_tokens_mask"]
         )
-
-        print(f"Creating dataloader of batch size: {batch_size}...")
 
         # Inputs need to be moved to same device as model
         inputs = {k: v.to(device) for k, v in inputs.items()}
@@ -124,6 +124,19 @@ def sequence_embeddings(data, batch_size):
                  protein_ids=protein_ids_list,
                  embeddings=batch_embeddings)
 
+        iteration_end_time = time.time()
+
+        print(f"Batch {i} time: {iteration_end_time - iteration_start_time}")
+
+        print("Cleaning up cache...")
+        # Clean up
+        del outputs
+        del embeddings
+
+        torch.cuda.empty_cache()
+
     overall_end = time.time()
+
+    print(f"Overall time: {overall_end -overall_start}")
 
     return protein_embeddings
