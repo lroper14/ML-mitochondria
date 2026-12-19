@@ -43,7 +43,7 @@ model = AutoModel.from_pretrained(model_name)
 model.eval()
 model = model.to(device)
 
-def sequence_embeddings(data, batch_size):
+def sequence_embeddings(data, batch_size, batch_number=0):
 
     num_iterations = math.floor(data.shape[0] / batch_size)
 
@@ -53,7 +53,7 @@ def sequence_embeddings(data, batch_size):
     batch_end_i = batch_start_i + (batch_size-1)
 
     pbar = tqdm.tqdm(
-        range(num_iterations),
+        range(batch_number, num_iterations),
         position=0,
         leave=True
     )
