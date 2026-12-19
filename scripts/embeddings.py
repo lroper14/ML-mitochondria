@@ -7,10 +7,27 @@ import numpy as np
 import pandas as pd
 import tqdm
 from fsspec.implementations import data
+from sympy.codegen.ast import continue_
 from torch.utils.data import DataLoader, TensorDataset
 from transformers import AutoTokenizer, AutoModel
 import time
 import os
+from pathlib import Path
+import math
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+
+print(ROOT)
+print(os.path.isdir(ROOT / "embeddings"))
+
+
+if os.path.isdir("embeddings"):
+    pass
+else:
+    os.mkdir(ROOT / "embeddings")
+
+EMBEDDINGS = ROOT / "embeddings/"
 
 # Set the device to GPU if available
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -28,50 +45,61 @@ model = model.to(device)
 
 def sequence_embeddings(data, batch_size):
 
+    num_iterations = math.floor(data.shape[0] / batch_size)
+
     overall_start = time.time()
 
     batch_start_i = 0
     batch_end_i = batch_start_i + (batch_size-1)
 
-    protein_ids_list = list(data.loc[batch_start_i:batch_end_i,"protein_id"])
-    sequences_list = list(data.loc[batch_start_i:batch_end_i,"sequence"])
+    for i in range(num_iterations):
+
+        if ((data.shape[0] - batch_start_i) < batch_size):
+            protein_ids_list = list(data.loc[batch_start_i:, "protein_id"])
+            sequences_list = list(data.loc[batch_start_i:, "sequence"])
+        else:
+            protein_ids_list = list(data.loc[batch_start_i:batch_end_i,"protein_id"])
+            sequences_list = list(data.loc[batch_start_i:batch_end_i,"sequence"])
 
 
-    print(f"Creating token masks...")
-    # Get the token mask for the sequence
-    inputs = tokenizer(sequences_list,
-                       return_tensors="pt",
-                       padding=True,
-                       return_special_tokens_mask=True)
+        print(f"Creating token masks...")
+        # Get the token mask for the sequence
+        inputs = tokenizer(sequences_list,
+                           return_tensors="pt",
+                           padding=True,
+                           return_special_tokens_mask=True)
 
-    # Create the dataloader to make the thing in batches
-    dataset = TensorDataset(
-        inputs["input_ids"],
-        inputs["attention_mask"],
-        inputs["special_tokens_mask"]
-    )
+        # Create the dataloader to make the thing in batches
+        dataset = TensorDataset(
+            inputs["input_ids"],
+            inputs["attention_mask"],
+            inputs["special_tokens_mask"]
+        )
 
-    print(f"Creating dataloader of batch size: {batch_size}...")
-    dataloader = DataLoader(
-        dataset,
-        batch_size=batch_size,
-        shuffle=False
-    )
+        print(f"Creating dataloader of batch size: {batch_size}...")
+        dataloader = DataLoader(
+            dataset,
+            batch_size=batch_size,
+            shuffle=False
+        )
 
-    # Inputs need to be moved to same device as model
-    inputs = {k: v.to(device) for k, v in inputs.items()}
+        # Inputs need to be moved to same device as model
+        inputs = {k: v.to(device) for k, v in inputs.items()}
 
-    # Go through each batch in the data loader with a progress bar
-    for i, batch in enumerate(tqdm.tqdm(dataloader, desc="Generating embeddings", unit="batches")):
+        # Go through each batch in the data loader with a progress bar
+        # for i, batch in enumerate(tqdm.tqdm(dataloader, desc="Generating embeddings", unit="batches")):
 
         # Get the embeddings using inference mode
         with torch.inference_mode():
 
-            input_ids, attention_mask, special_tokens_mask = batch
+            input_ids = inputs["input_ids"]
+            attention_mask = inputs["attention_mask"]
+            special_tokens_mask = inputs["special_tokens_mask"]
 
             # Move input ids and attention mask to GPU if needed
             input_ids = input_ids.to(device)
             attention_mask = attention_mask.to(device)
+            special_tokens_mask = special_tokens_mask.to(device)
 
             outputs = model(
                 input_ids=input_ids,
@@ -93,11 +121,11 @@ def sequence_embeddings(data, batch_size):
         # Get the means of the embeddings for each protein
         protein_embeddings = masked_embeddings.sum(dim=1) / mask.sum(dim=1)
 
+        batch_embeddings = protein_embeddings.cpu().numpy()
 
-
-    embeddings = protein_embeddings.cpu().numpy()
-
-
+        np.savez(file=EMBEDDINGS / f"embeddings_batch_{i}.npz",
+                 protein_ids=protein_ids_list,
+                 embeddings=batch_embeddings)
 
     overall_end = time.time()
 
