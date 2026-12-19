@@ -33,6 +33,24 @@ def sequence_embeddings(data, batch_size):
     protein_ids_list = list(data["protein_id"])
     sequences_list = list(data["sequence"])
 
+    # Making a protein dataset class so that I store the protein IDs at the end of the batch
+    class ProteinDataset(torch.utils.data.Dataset):
+
+        def __init__(self, protein_ids, inputs):
+            self.protein_ids = protein_ids
+            self.inputs = inputs
+
+        def __len__(self):
+            return (len(self.protein_ids))
+
+        def __getitem__(self, idx):
+            return {
+                "protein_id": self.protein_ids[idx],
+                "input_ids": self.inputs["input_ids"][idx],
+                "attention_mask": self.inputs["attention_mask"][idx],
+                "special_tokens_mask": self.inputs["special_tokens_mask"][idx]
+            }
+
     print(f"Creating token masks...")
     # Get the token mask for the sequence
     inputs = tokenizer(sequences_list,
@@ -41,11 +59,7 @@ def sequence_embeddings(data, batch_size):
                        return_special_tokens_mask=True)
 
     # Create the dataloader to make the thing in batches
-    dataset = TensorDataset(
-        inputs["input_ids"],
-        inputs["attention_mask"],
-        inputs["special_tokens_mask"]
-    )
+    dataset = ProteinDataset(protein_ids_list, inputs)
 
     print(f"Creating dataloader of batch size: {batch_size}...")
     dataloader = DataLoader(
@@ -63,11 +77,11 @@ def sequence_embeddings(data, batch_size):
         # Get the embeddings using inference mode
         with torch.inference_mode():
 
-            input_ids, attention_mask, special_tokens_mask = batch
+            batch_protein_ids = batch["protein_id"]
 
-            # Move input ids and attention mask to GPU if needed
-            input_ids = input_ids.to(device)
-            attention_mask = attention_mask.to(device)
+            input_ids = batch["input_ids"].to(device)
+            attention_mask = batch["attention_mask"].to(device)
+            special_tokens_mask = batch["special_tokens_mask"].to(device)
 
             outputs = model(
                 input_ids=input_ids,
