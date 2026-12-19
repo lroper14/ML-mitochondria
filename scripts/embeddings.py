@@ -60,8 +60,6 @@ def sequence_embeddings(data, batch_size):
 
     for i in pbar:
 
-        iteration_start_time = round(time.time(), 2)
-
         pbar.set_description(f"Batch {i}")
 
         if ((data.shape[0] - batch_start_i) < batch_size):
@@ -129,10 +127,6 @@ def sequence_embeddings(data, batch_size):
         np.savez(file=EMBEDDINGS / f"embeddings_batch_{i}.npz",
                  protein_ids=protein_ids_list,
                  embeddings=batch_embeddings)
-
-        iteration_end_time = round(time.time(), 2)
-
-        print(f"\nBatch {i} time: {round((iteration_end_time - iteration_start_time), 2)}")
 
         print("Cleaning up cache...")
         # Clean up
