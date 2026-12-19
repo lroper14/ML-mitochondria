@@ -124,7 +124,7 @@ def sequence_embeddings(data, batch_size, batch_number=0):
 
         batch_embeddings = protein_embeddings.cpu().numpy()
 
-        np.savez(file=EMBEDDINGS / f"embeddings_batch_{i}.npz",
+        np.savez(file=f"/content/drive/MyDrive/embeddings/embeddings_batch_{i}.npz",
                  protein_ids=protein_ids_list,
                  embeddings=batch_embeddings)
 
