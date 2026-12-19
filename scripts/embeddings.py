@@ -11,6 +11,16 @@ from torch.utils.data import DataLoader, TensorDataset
 from transformers import AutoTokenizer, AutoModel
 import time
 import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+print(ROOT)
+if os.path.isdir("embeddings") == False:
+    os.mkdir(ROOT / "embeddings")
+
+EMBEDDINGS = ROOT / "embeddings"
+
 
 # Set the device to GPU if available
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -69,7 +79,7 @@ def sequence_embeddings(data, batch_size):
     )
 
     # Inputs need to be moved to same device as model
-    inputs = {k: v.to(device) for k, v in inputs.items()}
+    #inputs = {k: v.to(device) for k, v in inputs.items()}
 
     # Go through each batch in the data loader with a progress bar
     for i, batch in enumerate(tqdm.tqdm(dataloader, desc="Generating embeddings", unit="batches")):
@@ -103,13 +113,11 @@ def sequence_embeddings(data, batch_size):
         # Get the means of the embeddings for each protein
         protein_embeddings = masked_embeddings.sum(dim=1) / mask.sum(dim=1)
 
-        if os.path.exists("embeddings/") == False:
-            os.mkdir("embeddings")
+        batch_embeddings = protein_embeddings.cpu().numpy()
 
-
-
-        protein_embeddings.cpu().numpy()
+        np.savez(file=EMBEDDINGS/f"embeddings_batch_{i}.npz",
+                 protein_ids=batch_protein_ids,
+                 embeddings=batch_embeddings)
 
     overall_end = time.time()
 
-    return protein_embeddings
