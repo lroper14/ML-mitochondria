@@ -18,8 +18,8 @@ import math
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 
-tqdm.tqdm.write(ROOT)
-tqdm.tqdm.write(os.path.isdir(ROOT / "embeddings"))
+print(ROOT)
+print(os.path.isdir(ROOT / "embeddings"))
 
 
 if os.path.isdir("embeddings"):
