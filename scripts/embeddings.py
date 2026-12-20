@@ -71,12 +71,14 @@ def sequence_embeddings(data, protein_number=0):
 
         # Get the token mask for the sequence
         inputs = tokenizer(sequences_list,
-                           return_tensors="pt")
+                           return_tensors="pt",
+                           return_special_tokens_mask=True)
 
         # Create the dataloader to make the thing in batches
         dataset = TensorDataset(
             inputs["input_ids"],
-            inputs["attention_mask"]
+            inputs["attention_mask"],
+            inputs["special_tokens_mask"]
         )
 
         # Inputs need to be moved to same device as model
@@ -99,12 +101,24 @@ def sequence_embeddings(data, protein_number=0):
         # Store embeddings
         embeddings = outputs.last_hidden_state
 
+        # Create mask to remove the special tokens
+        residue_mask = attention_mask.bool() & ~special_tokens_mask.bool()
+
+        # Turn them into one dimensional vector
+        mask = residue_mask.unsqueeze(-1)
+
+        # Now multiply all the embeddings by the masks to negate special tokens
+        masked_embeddings = embeddings * mask
+
         # Get the means of the embeddings for each protein
-        protein_embeddings = embeddings.sum(dim=1) / attention_mask.sum(dim=1)
+        protein_embeddings = masked_embeddings.sum(dim=1) / mask.sum(dim=1)
 
         batch_embeddings = protein_embeddings.cpu().numpy()
 
         embeddings_df[protein_ids_list[i]] = batch_embeddings.squeeze()
+
+
+        batch_start_i += batch_size
 
         print("Cleaning up cache...")
         # Clean up
