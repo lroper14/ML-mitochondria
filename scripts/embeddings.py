@@ -132,10 +132,10 @@ def sequence_embeddings(data,
             tqdm.tqdm.write(f"Reached protein {i + 1}, writing out checkpoint...")
 
             embeddings_df = pd.DataFrame(dataframe_list,
-                                         columns=embedding_list,
-                                         index=False)
+                                         columns=embedding_list)
 
-            embeddings_df.to_csv(EMBEDDINGS / f"embeddings_checkpoint_{i + 1}.csv")
+            embeddings_df.to_csv(EMBEDDINGS / f"embeddings_checkpoint_{i + 1}.csv",
+                                 index=False)
 
         # Clean up
         del outputs
@@ -146,8 +146,7 @@ def sequence_embeddings(data,
 
 
     embeddings_df = pd.DataFrame(dataframe_list,
-                                 columns=embedding_list,
-                                 index=False)
+                                 columns=embedding_list)
 
 
     overall_end = round(time.time(), 2)
