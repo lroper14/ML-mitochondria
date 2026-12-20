@@ -69,8 +69,6 @@ def sequence_embeddings(data, protein_number=0):
 
         pbar.set_description(f"Sequence {i+1}")
 
-        print(f"Creating token masks...")
-
         # Get the token mask for the sequence
         inputs = tokenizer(sequence,
                            return_tensors="pt",
@@ -127,15 +125,23 @@ def sequence_embeddings(data, protein_number=0):
         dataframe_list.append(batch_embeddings.squeeze())
         dataframe_list[i][0] = protein_ids_list[i]
 
-        print("Cleaning up cache...")
         # Clean up
         del outputs
         del embeddings
 
         torch.cuda.empty_cache()
 
+        if i % 499 == 0:
+            tqdm.tqdm.write(f"Reached protein {i + 1}, writing out checkpoint...")
+
+            embeddings_df = pd.DataFrame(dataframe_list,
+                                         columns=embedding_list)
+
+            embeddings_df.to_csv(EMBEDDINGS / f"embeddings_checkpoint_{i + 1}")
+
     embeddings_df = pd.DataFrame(dataframe_list,
                                  columns=embedding_list)
+
 
     overall_end = round(time.time(), 2)
 
