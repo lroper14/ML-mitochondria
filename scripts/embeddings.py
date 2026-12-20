@@ -54,8 +54,8 @@ def sequence_embeddings(data, protein_number=0):
 
     overall_start = round(time.time(), 2)
 
-    sequences_list = data.loc[:,'sequence']
-    protein_ids_list = data.loc[:,'protein_id']
+    sequences_list = list(data.loc[:,'sequence'])
+    protein_ids_list = list(data.loc[:,'protein_id'])
 
     pbar = tqdm.tqdm(
         range(protein_number, (data.shape[0]-1)),
