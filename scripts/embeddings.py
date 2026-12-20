@@ -133,7 +133,7 @@ def sequence_embeddings(data, batch_size, batch_number=0):
 
         batch_embeddings = protein_embeddings.cpu().numpy()
 
-        embeddings_df[protein_ids_list[i]] = batch_embeddings
+        embeddings_df[protein_ids_list[i]] = batch_embeddings.squeeze()
 
         # np.savez(file=EMBEDDINGS / f"embeddings_batch_{i}.npz",
         #          protein_ids=protein_ids_list,
