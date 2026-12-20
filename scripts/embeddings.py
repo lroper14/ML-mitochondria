@@ -18,8 +18,8 @@ import math
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 
-print(ROOT)
-print(os.path.isdir(ROOT / "embeddings"))
+tqdm.tqdm.write(ROOT)
+tqdm.tqdm.write(os.path.isdir(ROOT / "embeddings"))
 
 
 if os.path.isdir("embeddings"):
@@ -31,7 +31,7 @@ EMBEDDINGS = ROOT / "embeddings/"
 
 # Set the device to GPU if available
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-print(f"Using device: {device}")
+tqdm.tqdm.write(f"Using device: {device}")
 
 model_name = "facebook/esm2_t30_150M_UR50D"
 
@@ -71,7 +71,7 @@ def sequence_embeddings(data, batch_size, batch_number=0):
             protein_ids_list = list(data.loc[batch_start_i:batch_end_i,"protein_id"])
             sequences_list = list(data.loc[batch_start_i:batch_end_i,"sequence"])
 
-        print(f"Creating token masks...")
+        tqdm.tqdm.write(f"Creating token masks...")
 
         # Get the token mask for the sequence
         inputs = tokenizer(sequences_list,
@@ -132,7 +132,7 @@ def sequence_embeddings(data, batch_size, batch_number=0):
 
         batch_start_i += batch_size
 
-        print("Cleaning up cache...")
+        tqdm.tqdm.write("Cleaning up cache...")
         # Clean up
         del outputs
         del embeddings
@@ -142,4 +142,4 @@ def sequence_embeddings(data, batch_size, batch_number=0):
 
     overall_end = round(time.time(), 2)
 
-    print(f"Overall time: {round((overall_end -overall_start),2)}")
+    tqdm.tqdm.write(f"Overall time: {round((overall_end -overall_start),2)}")
