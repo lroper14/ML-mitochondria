@@ -18,10 +18,12 @@ import math
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 
+# Make sure I've set the root directory correctly
 print(ROOT)
 print(os.path.isdir(ROOT / "embeddings"))
 
-
+# Basically makes the embeddings directory if that doesn't
+# exist
 if os.path.isdir("embeddings"):
     pass
 else:
@@ -50,7 +52,7 @@ def sequence_embeddings(data, protein_number=0):
 
     embedding_list[0] = "protein_id"
 
-    embeddings_df = pd.DataFrame(columns=embedding_list)
+    dataframe_list = []
 
     overall_start = round(time.time(), 2)
 
@@ -65,12 +67,12 @@ def sequence_embeddings(data, protein_number=0):
 
     for i in pbar:
 
-        pbar.set_description(f"Batch {i+1}")
+        pbar.set_description(f"Sequence {i+1}")
 
         print(f"Creating token masks...")
 
         # Get the token mask for the sequence
-        inputs = tokenizer(sequences_list,
+        inputs = tokenizer(sequences_list[i],
                            return_tensors="pt",
                            padding=True,
                            return_special_tokens_mask=True)
@@ -122,10 +124,8 @@ def sequence_embeddings(data, protein_number=0):
 
         batch_embeddings = protein_embeddings.cpu().numpy()
 
-        embeddings_df[protein_ids_list[i]] = batch_embeddings.squeeze()
-
-
-        batch_start_i += batch_size
+        dataframe_list.append(batch_embeddings.squeeze())
+        dataframe_list[i][0] = protein_ids_list[i]
 
         print("Cleaning up cache...")
         # Clean up
@@ -134,6 +134,8 @@ def sequence_embeddings(data, protein_number=0):
 
         torch.cuda.empty_cache()
 
+    embeddings_df = pd.DataFrame(dataframe_list,
+                                 columns=embedding_list)
 
     overall_end = round(time.time(), 2)
 
