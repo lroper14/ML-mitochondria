@@ -85,18 +85,24 @@ def sequence_embeddings(data, protein_number=0):
         # Inputs need to be moved to same device as model
         inputs = {k: v.to(device) for k, v in inputs.items()}
 
+        # Go through each batch in the data loader with a progress bar
+        # for i, batch in enumerate(tqdm.tqdm(dataloader, desc="Generating embeddings", unit="batches")):
+
         # Get the embeddings using inference mode
         with torch.inference_mode():
 
             input_ids = inputs["input_ids"]
             attention_mask = inputs["attention_mask"]
+            special_tokens_mask = inputs["special_tokens_mask"]
 
             # Move input ids and attention mask to GPU if needed
             input_ids = input_ids.to(device)
             attention_mask = attention_mask.to(device)
+            special_tokens_mask = special_tokens_mask.to(device)
 
             outputs = model(
-                input_ids=input_ids
+                input_ids=input_ids,
+                attention_mask=attention_mask
             )
 
         # Store embeddings
