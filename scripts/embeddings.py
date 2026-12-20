@@ -49,10 +49,13 @@ def sequence_embeddings(data,
                         protein_number=0,
                         checkpoint_number=100):
 
+    # Set the checkpoint so that the files are listed nicely
+    n_checkpoints = 1
+
     # Make dataframe columns
     embedding_list = [f"embedding_{i}" for i in range(1, 641)]
 
-    embedding_list[0] = "protein_id"
+    embedding_list.insert(0, "protein_id")
 
     dataframe_list = []
 
@@ -136,6 +139,8 @@ def sequence_embeddings(data,
 
             embeddings_df.to_csv(EMBEDDINGS / f"embeddings_checkpoint_{i + 1}.csv",
                                  index=False)
+
+            n_checkpoints += 1
 
         # Clean up
         del outputs
