@@ -127,13 +127,8 @@ def sequence_embeddings(data,
         dataframe_list.append(list(batch_embeddings.squeeze()))
         dataframe_list[i][0] = protein_ids_list[i]
 
-        # Clean up
-        del outputs
-        del embeddings
-
-        torch.cuda.empty_cache()
-
-        if i % checkpoint_number == 0 & i != 0:
+        # Write out checkpoint for whatever checkpoint number is
+        if (i % checkpoint_number) == 0:
             tqdm.tqdm.write(f"Reached protein {i + 1}, writing out checkpoint...")
 
             embeddings_df = pd.DataFrame(dataframe_list,
@@ -141,13 +136,21 @@ def sequence_embeddings(data,
 
             embeddings_df.to_csv(EMBEDDINGS / f"embeddings_checkpoint_{i + 1}.csv")
 
+        # Clean up
+        del outputs
+        del embeddings
+
+        torch.cuda.empty_cache()
+
+
+
     embeddings_df = pd.DataFrame(dataframe_list,
                                  columns=embedding_list)
 
 
     overall_end = round(time.time(), 2)
 
-    print(f"Overall time: {round((overall_end -overall_start),2)}")
+    print(f"Overall time: {round((overall_end -overall_start),2)}s")
 
     merged_df = pd.merge(data, embeddings_df,
                          on='protein_id',
