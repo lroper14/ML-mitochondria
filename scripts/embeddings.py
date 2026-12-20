@@ -50,8 +50,6 @@ def sequence_embeddings(data, batch_size, batch_number=0):
 
     embedding_list[0] = "protein_id"
 
-    embeddings_df = pd.DataFrame(columns=embedding_list)
-
     num_iterations = math.floor(data.shape[0] / batch_size)
 
     overall_start = round(time.time(), 2)
@@ -133,11 +131,9 @@ def sequence_embeddings(data, batch_size, batch_number=0):
 
         batch_embeddings = protein_embeddings.cpu().numpy()
 
-        embeddings_df[protein_ids_list[i]] = batch_embeddings.squeeze()
-
-        # np.savez(file=EMBEDDINGS / f"embeddings_batch_{i}.npz",
-        #          protein_ids=protein_ids_list,
-        #          embeddings=batch_embeddings)
+        np.savez(file=EMBEDDINGS / f"embeddings_batch_{i}.npz",
+                 protein_ids=protein_ids_list,
+                 embeddings=batch_embeddings)
 
         batch_start_i += batch_size
 
@@ -153,8 +149,5 @@ def sequence_embeddings(data, batch_size, batch_number=0):
 
     print(f"Overall time: {round((overall_end -overall_start),2)}")
 
-    merged_df = pd.merge(data, embeddings_df,
-                         on='protein_id',
-                         how='left')
 
     return merged_df
