@@ -72,6 +72,7 @@ def sequence_embeddings(data, protein_number=0):
         # Get the token mask for the sequence
         inputs = tokenizer(sequences_list,
                            return_tensors="pt",
+                           padding=True,
                            return_special_tokens_mask=True)
 
         # Create the dataloader to make the thing in batches
