@@ -45,7 +45,9 @@ model = AutoModel.from_pretrained(model_name)
 model.eval()
 model = model.to(device)
 
-def sequence_embeddings(data, protein_number=0):
+def sequence_embeddings(data,
+                        protein_number=0,
+                        checkpoint_number=100):
 
     # Make dataframe columns
     embedding_list = [f"embedding_{i}" for i in range(1, 641)]
@@ -131,7 +133,7 @@ def sequence_embeddings(data, protein_number=0):
 
         torch.cuda.empty_cache()
 
-        if i % 499 == 0 & i != 0:
+        if i % checkpoint_number == 0 & i != 0:
             tqdm.tqdm.write(f"Reached protein {i + 1}, writing out checkpoint...")
 
             embeddings_df = pd.DataFrame(dataframe_list,
