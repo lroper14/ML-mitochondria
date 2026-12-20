@@ -53,7 +53,7 @@ def sequence_embeddings(data,
     n_checkpoints = 1
 
     # Make dataframe columns
-    embedding_list = [f"embedding_{i}" for i in range(1, 641)]
+    embedding_list = [f"embedding_{i}" for i in range(1, 640)]
 
     embedding_list.insert(0, "protein_id")
 
