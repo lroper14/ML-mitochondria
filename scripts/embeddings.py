@@ -60,19 +60,19 @@ def sequence_embeddings(data, protein_number=0):
     protein_ids_list = list(data.loc[:,'protein_id'])
 
     pbar = tqdm.tqdm(
-        range(protein_number, (data.shape[0]-1)),
+        sequences_list[protein_number:],
         position=0,
         leave=True
     )
 
-    for i in pbar:
+    for i, sequence in enumerate(pbar):
 
         pbar.set_description(f"Sequence {i+1}")
 
         print(f"Creating token masks...")
 
         # Get the token mask for the sequence
-        inputs = tokenizer(sequences_list[i],
+        inputs = tokenizer(sequence,
                            return_tensors="pt",
                            padding=True,
                            return_special_tokens_mask=True)
