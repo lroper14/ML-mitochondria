@@ -128,7 +128,7 @@ def sequence_embeddings(data,
         dataframe_list[i][0] = protein_ids_list[i]
 
         # Write out checkpoint for whatever checkpoint number is
-        if (i % checkpoint_number) == 0:
+        if (i % (checkpoint_number-1)) == 0 and (i != 0):
             tqdm.tqdm.write(f"Reached protein {i + 1}, writing out checkpoint...")
 
             embeddings_df = pd.DataFrame(dataframe_list,
