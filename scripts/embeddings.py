@@ -31,7 +31,7 @@ EMBEDDINGS = ROOT / "embeddings/"
 
 # Set the device to GPU if available
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-tqdm.tqdm.write(f"Using device: {device}")
+print(f"Using device: {device}")
 
 model_name = "facebook/esm2_t30_150M_UR50D"
 
@@ -44,6 +44,13 @@ model.eval()
 model = model.to(device)
 
 def sequence_embeddings(data, batch_size, batch_number=0):
+
+    # Make dataframe columns
+    embedding_list = [f"embedding_{i}" for i in range(1, 641)]
+
+    embedding_list[0] = "protein_id"
+
+    embeddings_df = pd.DataFrame(columns=embedding_list)
 
     num_iterations = math.floor(data.shape[0] / batch_size)
 
@@ -71,7 +78,7 @@ def sequence_embeddings(data, batch_size, batch_number=0):
             protein_ids_list = list(data.loc[batch_start_i:batch_end_i,"protein_id"])
             sequences_list = list(data.loc[batch_start_i:batch_end_i,"sequence"])
 
-        tqdm.tqdm.write(f"Creating token masks...")
+        print(f"Creating token masks...")
 
         # Get the token mask for the sequence
         inputs = tokenizer(sequences_list,
@@ -126,13 +133,15 @@ def sequence_embeddings(data, batch_size, batch_number=0):
 
         batch_embeddings = protein_embeddings.cpu().numpy()
 
-        np.savez(file=EMBEDDINGS / f"embeddings_batch_{i}.npz",
-                 protein_ids=protein_ids_list,
-                 embeddings=batch_embeddings)
+        embeddings_df[protein_ids_list[i]] = batch_embeddings
+
+        # np.savez(file=EMBEDDINGS / f"embeddings_batch_{i}.npz",
+        #          protein_ids=protein_ids_list,
+        #          embeddings=batch_embeddings)
 
         batch_start_i += batch_size
 
-        tqdm.tqdm.write("Cleaning up cache...")
+        print("Cleaning up cache...")
         # Clean up
         del outputs
         del embeddings
@@ -142,4 +151,10 @@ def sequence_embeddings(data, batch_size, batch_number=0):
 
     overall_end = round(time.time(), 2)
 
-    tqdm.tqdm.write(f"Overall time: {round((overall_end -overall_start),2)}")
+    print(f"Overall time: {round((overall_end -overall_start),2)}")
+
+    merged_df = pd.merge(data, embeddings_df,
+                         on='protein_id',
+                         how='left')
+
+    return merged_df
