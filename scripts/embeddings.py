@@ -137,7 +137,7 @@ def sequence_embeddings(data,
             embeddings_df = pd.DataFrame(dataframe_list,
                                          columns=embedding_list)
 
-            embeddings_df.to_csv(EMBEDDINGS / f"embeddings_checkpoint_{i + 1}.csv",
+            embeddings_df.to_csv(EMBEDDINGS / f"embeddings_checkpoint_{n_checkpoints}.csv",
                                  index=False)
 
             n_checkpoints += 1
