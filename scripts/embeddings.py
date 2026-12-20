@@ -131,13 +131,13 @@ def sequence_embeddings(data, protein_number=0):
 
         torch.cuda.empty_cache()
 
-        if i % 499 == 0:
+        if i % 499 == 0 & i != 0:
             tqdm.tqdm.write(f"Reached protein {i + 1}, writing out checkpoint...")
 
             embeddings_df = pd.DataFrame(dataframe_list,
                                          columns=embedding_list)
 
-            embeddings_df.to_csv(EMBEDDINGS / f"embeddings_checkpoint_{i + 1}")
+            embeddings_df.to_csv(EMBEDDINGS / f"embeddings_checkpoint_{i + 1}.csv")
 
     embeddings_df = pd.DataFrame(dataframe_list,
                                  columns=embedding_list)
