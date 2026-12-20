@@ -122,7 +122,7 @@ def sequence_embeddings(data, protein_number=0):
 
         batch_embeddings = protein_embeddings.cpu().numpy()
 
-        dataframe_list.append(batch_embeddings.squeeze())
+        dataframe_list.append(list(batch_embeddings.squeeze()))
         dataframe_list[i][0] = protein_ids_list[i]
 
         # Clean up
