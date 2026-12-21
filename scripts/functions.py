@@ -1,9 +1,6 @@
 import pandas as pd
 from pathlib import Path
-import matplotlib.pyplot as plt
 import numpy as np
-import requests
-import time
 from Bio.SeqUtils.ProtParam import ProteinAnalysis
 
 # Set the root and data directories
