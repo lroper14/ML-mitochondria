@@ -128,7 +128,7 @@ def sequence_embeddings(data,
 
         # Add the embeddings to the dataframe list then insert the protein ID at the start
         dataframe_list.append(list(protein_embeddings.squeeze()))
-        dataframe_list[i].insert(1, protein_ids_list[i])
+        dataframe_list[i].insert(0, protein_ids_list[i])
 
         # Write out checkpoint for whatever checkpoint number is
         if ((i+1) % checkpoint) == 0 and (i != 0):
